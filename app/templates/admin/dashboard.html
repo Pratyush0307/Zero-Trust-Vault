@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard | Zero-Trust Secure File Sharing{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <div>
+        <span class="badge text-bg-warning mb-1">ADMIN RBAC Verified</span>
+        <h1 class="h4 fw-bold mb-0">Administration Console</h1>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('admin.users_list') }}" class="btn btn-outline-light btn-sm">Users</a>
+        <a href="{{ url_for('admin.files_overview') }}" class="btn btn-outline-light btn-sm">Files Metadata</a>
+        <a href="{{ url_for('admin.security_overview') }}" class="btn btn-primary btn-sm">Security Overview</a>
+        <a href="{{ url_for('admin.audit_integrity') }}" class="btn btn-outline-info btn-sm">Verify Audit Chain</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    {% for label, val in [
+        ('Total Registered Users', metrics.total_users),
+        ('Active Users', metrics.active_users),
+        ('Total Uploaded Files', metrics.total_files),
+        ('Encrypted Storage (Bytes)', metrics.total_storage_bytes),
+        ('Active Internal Shares', metrics.total_internal_shares),
+        ('Active External Links', metrics.active_external_links),
+        ('Total Audit Events', metrics.total_audit_events),
+        ('Unresolved Security Alerts', metrics.unresolved_alerts),
+    ] %}
+    <div class="col-6 col-md-3">
+        <div class="card h-100 p-3">
+            <div class="small text-muted">{{ label }}</div>
+            <div class="h4 fw-bold mb-0 mt-1">{{ val }}</div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="card p-3 small text-muted">
+    Tamper-evident hash-chained audit verification and security monitoring are active.
+    Administrators do not have automatic plaintext file access.
+</div>
+{% endblock %}

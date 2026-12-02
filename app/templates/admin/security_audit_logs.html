@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Audit Log Explorer | Admin{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 fw-bold mb-0">Audit Log Explorer</h1>
+    <a href="{{ url_for('admin.security_overview') }}" class="btn btn-outline-secondary btn-sm">Security Overview</a>
+</div>
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-4">
+        <input type="text" name="action" class="form-control form-control-sm" placeholder="Filter by event type..." value="{{ action_filter }}">
+    </div>
+    <div class="col-md-3">
+        <input type="number" name="actor_id" class="form-control form-control-sm" placeholder="Actor ID..." value="{{ actor_filter or '' }}">
+    </div>
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-primary btn-sm w-100">Filter</button>
+    </div>
+</form>
+<div class="card shadow-sm border-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+                <tr>
+                    <th>Seq</th>
+                    <th>Timestamp (UTC)</th>
+                    <th>Event Type</th>
+                    <th>Actor</th>
+                    <th>Resource</th>
+                    <th>IP</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in pagination.items %}
+                <tr>
+                    <td><code>{{ log.sequence_number or '-' }}</code></td>
+                    <td>{{ log.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                    <td><span class="badge text-bg-dark">{{ log.action }}</span></td>
+                    <td>{{ log.user_id or 'Anonymous' }}</td>
+                    <td>{{ log.resource_type }}{% if log.resource_id %}: <code>{{ log.resource_id[:16] }}</code>{% endif %}</td>
+                    <td>{{ log.ip_address or '-' }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center text-muted py-4">No audit records found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}My Files | Zero-Trust Secure File Sharing{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <h1 class="h4 fw-bold mb-0">My Encrypted Files</h1>
+    <a href="{{ url_for('uploads.upload_file') }}" class="btn btn-primary btn-sm">Upload File</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-5">
+        <input type="text" name="q" class="form-control form-control-sm" placeholder="Search by filename..." value="{{ q }}">
+    </div>
+    <div class="col-md-3">
+        <select name="ext" class="form-select form-select-sm">
+            <option value="">All File Types</option>
+            {% for e in allowed_extensions %}
+            <option value="{{ e }}" {% if ext == e %}selected{% endif %}>.{{ e|upper }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2">
+        <select name="sort" class="form-select form-select-sm">
+            <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest</option>
+            <option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>Oldest</option>
+            <option value="name" {% if sort == 'name' %}selected{% endif %}>Name (A-Z)</option>
+            <option value="size" {% if sort == 'size' %}selected{% endif %}>Largest</option>
+        </select>
+    </div>
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-outline-light btn-sm w-100">Apply</button>
+    </div>
+</form>
+
+<div class="card">
+    <div class="card-body p-0">
+        {% if files %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Filename</th>
+                        <th>MIME Type</th>
+                        <th>Size (Bytes)</th>
+                        <th>Status</th>
+                        <th>Uploaded (UTC)</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for f in files %}
+                    <tr>
+                        <td class="fw-medium">{{ f.original_filename }}</td>
+                        <td><span class="small text-muted">{{ f.mime_type }}</span></td>
+                        <td>{{ f.file_size }}</td>
+                        <td><span class="badge text-bg-success">{{ f.encryption_status }}</span></td>
+                        <td class="small text-muted">{{ f.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td class="text-end text-nowrap">
+                            <a href="{{ url_for('uploads.download_file', file_id=f.file_uuid) }}"
+                               class="btn btn-success btn-sm">Download</a>
+                            <a href="{{ url_for('uploads.file_details', file_id=f.file_uuid) }}"
+                               class="btn btn-outline-info btn-sm">Details</a>
+                            <a href="{{ url_for('sharing.manage_permissions', file_id=f.file_uuid) }}"
+                               class="btn btn-outline-secondary btn-sm">Share</a>
+                            <a href="{{ url_for('external_sharing.manage_links', file_id=f.file_uuid) }}"
+                               class="btn btn-outline-light btn-sm">External Link</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="p-4 text-center text-muted">
+            No encrypted files matched your query.
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

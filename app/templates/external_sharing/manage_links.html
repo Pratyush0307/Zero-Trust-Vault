@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block title %}External Share Links | Zero-Trust Secure File Sharing{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h4 fw-bold mb-0">External Share Links</h1>
+        <p class="text-muted small mb-0">File: <strong>{{ file.original_filename }}</strong></p>
+    </div>
+    <a href="{{ url_for('uploads.list_files') }}" class="btn btn-outline-secondary btn-sm">Back to My Files</a>
+</div>
+
+{% if new_link_url %}
+<div class="alert alert-success">
+    <div class="fw-bold mb-1">External Share Link Generated (Shown Once):</div>
+    <div class="input-group">
+        <input type="text" class="form-control font-monospace small" id="generatedLinkInput"
+               value="{{ new_link_url }}" readonly>
+        <button class="btn btn-outline-dark" type="button" data-copy-target="generatedLinkInput">
+            Copy Link
+        </button>
+    </div>
+</div>
+{% endif %}
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h2 class="h6 fw-bold mb-3">Create External Share Link</h2>
+                <form method="post" action="{{ url_for('external_sharing.create_link', file_id=file.file_uuid) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <div class="mb-3">
+                        <label for="permissionType" class="form-label">Permission</label>
+                        <select id="permissionType" name="permission_type" class="form-select">
+                            <option value="DOWNLOAD">DOWNLOAD (Phase 8)</option>
+                            <option value="VIEW">VIEW</option>
+                            <option value="VIEW_DOWNLOAD">VIEW_DOWNLOAD</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="expiresAt" class="form-label">Expiration (UTC, max {{ max_lifetime_hours }}h)</label>
+                        <input type="datetime-local" id="expiresAt" name="expires_at" class="form-control">
+                        <div class="form-text">Leave blank for default 24-hour expiration.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="maxAccessCount" class="form-label">Max Successful Accesses (1&ndash;{{ max_access_limit }})</label>
+                        <input type="number" id="maxAccessCount" name="max_access_count" class="form-control"
+                               min="1" max="{{ max_access_limit }}" placeholder="Optional">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="linkPassword" class="form-label">Optional Password Protection</label>
+                        <input type="password" id="linkPassword" name="password" class="form-control"
+                               minlength="6" placeholder="Leave blank for no password">
+                    </div>
+
+                    <div class="form-check mb-4">
+                        <input class="form-check-input" type="checkbox" id="otpRequired" name="otp_required"
+                               {% if not otp_configured %}disabled{% endif %}>
+                        <label class="form-check-label small text-muted" for="otpRequired">
+                            Require Email OTP {% if not otp_configured %}(Not configured &mdash; no email provider){% endif %}
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">Generate Secure Link</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-0">
+                <div class="p-3 border-bottom">
+                    <h2 class="h6 fw-bold mb-0">Existing External Links</h2>
+                </div>
+                {% if links %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Status</th>
+                                <th>Permission</th>
+                                <th>Accesses</th>
+                                <th>Protected</th>
+                                <th>Expires (UTC)</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for l in links %}
+                            <tr>
+                                <td>
+                                    {% set st = l.computed_status %}
+                                    {% if st == 'ACTIVE' %}
+                                        <span class="badge text-bg-success">Active</span>
+                                    {% elif st == 'REVOKED' %}
+                                        <span class="badge text-bg-danger">Revoked</span>
+                                    {% elif st == 'EXHAUSTED' %}
+                                        <span class="badge text-bg-warning">Exhausted</span>
+                                    {% else %}
+                                        <span class="badge text-bg-secondary">Expired</span>
+                                    {% endif %}
+                                </td>
+                                <td><code>{{ l.permission_type }}</code></td>
+                                <td>{{ l.access_count }}{% if l.max_access_count %} / {{ l.max_access_count }}{% endif %}</td>
+                                <td>{{ 'Password' if l.requires_password else 'Token Only' }}</td>
+                                <td class="small text-muted">{{ l.expires_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                <td class="text-end">
+                                    {% if st == 'ACTIVE' %}
+                                    <form method="post" action="{{ url_for('external_sharing.revoke_link', link_id=l.id) }}"
+                                          onsubmit="return confirm('Revoke this external link immediately?');">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Revoke</button>
+                                    </form>
+                                    {% else %}
+                                    <span class="small text-muted">Inactive</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="p-4 text-center text-muted">
+                    No external share links created for this file yet.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

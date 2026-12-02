@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}User Management | Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <h1 class="h4 fw-bold mb-0">User Management</h1>
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary btn-sm">Admin Overview</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-5">
+        <input type="text" name="q" class="form-control form-control-sm" placeholder="Search username or email..." value="{{ q }}">
+    </div>
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-primary btn-sm w-100">Search</button>
+    </div>
+</form>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Last Login (UTC)</th>
+                    <th class="text-end">Account Status Control</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in pagination.items %}
+                <tr>
+                    <td>{{ u.id }}</td>
+                    <td class="fw-medium">{{ u.username }}</td>
+                    <td>{{ u.email }}</td>
+                    <td><code>{{ u.role }}</code></td>
+                    <td>
+                        <span class="badge {% if u.account_status == 'ACTIVE' %}text-bg-success{% else %}text-bg-danger{% endif %}">
+                            {{ u.account_status }}
+                        </span>
+                    </td>
+                    <td class="text-muted">{{ u.last_login.strftime('%Y-%m-%d %H:%M') if u.last_login else '-' }}</td>
+                    <td class="text-end">
+                        <form method="post" action="{{ url_for('admin.change_user_status', user_id=u.id) }}" class="d-inline-flex gap-1">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <select name="account_status" class="form-select form-select-sm" style="width:auto;">
+                                <option value="ACTIVE" {% if u.account_status == 'ACTIVE' %}selected{% endif %}>ACTIVE</option>
+                                <option value="SUSPENDED" {% if u.account_status == 'SUSPENDED' %}selected{% endif %}>SUSPENDED</option>
+                                <option value="DISABLED" {% if u.account_status == 'DISABLED' %}selected{% endif %}>DISABLED</option>
+                            </select>
+                            <button type="submit" class="btn btn-outline-primary btn-sm">Save</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7" class="text-center text-muted py-4">No users found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

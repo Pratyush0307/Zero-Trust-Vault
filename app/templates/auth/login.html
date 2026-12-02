@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Sign In | Zero-Trust Secure File Sharing{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h1 class="h4 fw-bold mb-1">Sign In</h1>
+                <p class="text-muted small mb-4">Authenticate with your username or email address.</p>
+
+                <form method="post" action="{{ url_for('auth.login') }}" novalidate>
+                    {{ form.hidden_tag() }}
+
+                    <div class="mb-3">
+                        <label for="{{ form.identifier.id }}" class="form-label">{{ form.identifier.label.text }}</label>
+                        {{ form.identifier(class="form-control", autocomplete="username") }}
+                        {% for err in form.identifier.errors %}
+                            <div class="text-danger small mt-1">{{ err }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="{{ form.password.id }}" class="form-label">{{ form.password.label.text }}</label>
+                        <div class="input-group">
+                            {{ form.password(class="form-control", autocomplete="current-password") }}
+                            <button class="btn btn-outline-secondary" type="button"
+                                    data-toggle-password="{{ form.password.id }}" aria-pressed="false">Show</button>
+                        </div>
+                        {% for err in form.password.errors %}
+                            <div class="text-danger small mt-1">{{ err }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="d-grid">
+                        {{ form.submit(class="btn btn-primary") }}
+                    </div>
+                </form>
+
+                <p class="text-center small text-muted mt-3 mb-0">
+                    Need an account? <a href="{{ url_for('auth.register') }}">Create one</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

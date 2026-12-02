@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Security Events | Admin{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 fw-bold mb-0">Security Events</h1>
+    <a href="{{ url_for('admin.security_overview') }}" class="btn btn-outline-secondary btn-sm">Security Overview</a>
+</div>
+<div class="card shadow-sm border-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+                <tr>
+                    <th>ID</th>
+                    <th>Severity</th>
+                    <th>Event Type</th>
+                    <th>User</th>
+                    <th>Description</th>
+                    <th>Status</th>
+                    <th class="text-end">Review</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ev in events %}
+                <tr>
+                    <td>{{ ev.id }}</td>
+                    <td>
+                        <span class="badge {% if ev.severity == 'CRITICAL' %}text-bg-danger{% elif ev.severity == 'HIGH' %}text-bg-warning{% else %}text-bg-secondary{% endif %}">
+                            {{ ev.severity }}
+                        </span>
+                    </td>
+                    <td><code>{{ ev.event_type }}</code></td>
+                    <td>{{ ev.user_id or '-' }}</td>
+                    <td>{{ ev.description }}</td>
+                    <td><span class="badge text-bg-info">{{ ev.event_status }}</span></td>
+                    <td class="text-end">
+                        <form method="post" action="{{ url_for('admin.review_event', event_id=ev.id) }}" class="d-inline-flex gap-1">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <select name="status" class="form-select form-select-sm" style="width:auto;">
+                                <option value="INVESTIGATING">INVESTIGATING</option>
+                                <option value="RESOLVED" selected>RESOLVED</option>
+                                <option value="DISMISSED">DISMISSED</option>
+                            </select>
+                            <button type="submit" class="btn btn-outline-primary btn-sm">Update</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7" class="text-center text-muted py-4">No security events recorded.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

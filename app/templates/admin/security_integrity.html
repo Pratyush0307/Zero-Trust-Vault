@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Audit Integrity | Admin{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 fw-bold mb-0">Audit Hash-Chain Integrity Verification</h1>
+    <a href="{{ url_for('admin.security_overview') }}" class="btn btn-outline-secondary btn-sm">Security Overview</a>
+</div>
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+        <p class="text-muted small">
+            Verify sequence continuity, genesis hash, SHA-256 chain linkage, canonical event hashes, and HMAC checkpoints.
+        </p>
+        <form method="post" action="{{ url_for('admin.verify_integrity') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-primary">Verify Audit Chain Now</button>
+        </form>
+    </div>
+</div>
+{% if result is not none %}
+<div class="alert {% if result.valid %}alert-success{% else %}alert-danger{% endif %}">
+    <h2 class="h6 fw-bold mb-2">
+        Verification Result: {{ 'VALID' if result.valid else 'TAMPERING DETECTED' }}
+    </h2>
+    <div><strong>Checked Records:</strong> {{ result.checked_records }}</div>
+    <div><strong>Checkpoint Status:</strong> <code>{{ result.checkpoint_status }}</code></div>
+    {% if result.first_invalid_sequence is not none %}
+        <div><strong>First Invalid Sequence:</strong> {{ result.first_invalid_sequence }}</div>
+    {% endif %}
+    {% if result.reason %}
+        <div><strong>Reason:</strong> <code>{{ result.reason }}</code></div>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Checkpoints | Admin{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 fw-bold mb-0">Audit Integrity Checkpoints</h1>
+    <a href="{{ url_for('admin.security_overview') }}" class="btn btn-outline-secondary btn-sm">Security Overview</a>
+</div>
+<div class="card shadow-sm border-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+                <tr>
+                    <th>ID</th>
+                    <th>Sequence Number</th>
+                    <th>Version</th>
+                    <th>Created (UTC)</th>
+                    <th>Signature Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cp in checkpoints %}
+                <tr>
+                    <td>{{ cp.id }}</td>
+                    <td><code>{{ cp.sequence_number }}</code></td>
+                    <td>{{ cp.checkpoint_version }}</td>
+                    <td>{{ cp.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                    <td>
+                        <span class="badge {% if cp.signature_status == 'VALID' %}text-bg-success{% else %}text-bg-danger{% endif %}">
+                            {{ cp.signature_status }}
+                        </span>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="text-center text-muted py-4">No checkpoints created yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

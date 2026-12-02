@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Profile | Zero-Trust Secure File Sharing{% endblock %}
+
+{% block content %}
+<h1 class="h4 fw-bold mb-4">Account Profile &amp; Security</h1>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card p-4 h-100">
+            <h2 class="h6 fw-bold mb-3">Account Information</h2>
+            <dl class="row mb-0 small">
+                <dt class="col-sm-4 text-muted">Username</dt>
+                <dd class="col-sm-8">{{ current_user.username }}</dd>
+                <dt class="col-sm-4 text-muted">Full Name</dt>
+                <dd class="col-sm-8">{{ current_user.full_name }}</dd>
+                <dt class="col-sm-4 text-muted">Email</dt>
+                <dd class="col-sm-8">{{ current_user.email }}</dd>
+                <dt class="col-sm-4 text-muted">Role</dt>
+                <dd class="col-sm-8"><code>{{ current_user.role }}</code></dd>
+                <dt class="col-sm-4 text-muted">Status</dt>
+                <dd class="col-sm-8"><span class="badge text-bg-success">{{ current_user.account_status }}</span></dd>
+                <dt class="col-sm-4 text-muted">Last Login</dt>
+                <dd class="col-sm-8">{{ current_user.last_login.strftime('%Y-%m-%d %H:%M UTC') if current_user.last_login else '-' }}</dd>
+            </dl>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-header"><h2 class="h6 fw-bold mb-0">Recent Security Activity</h2></div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                    <thead>
+                        <tr><th>Time (UTC)</th><th>Action</th><th>IP</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for log in recent_activity %}
+                        <tr>
+                            <td class="text-muted">{{ log.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td><code>{{ log.action }}</code></td>
+                            <td class="text-muted">{{ log.ip_address or '-' }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="3" class="text-center text-muted py-4">No activity recorded.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

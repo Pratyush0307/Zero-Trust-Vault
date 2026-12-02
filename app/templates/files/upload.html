@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Encrypted File | Zero-Trust Secure File Sharing{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card p-4">
+            <h1 class="h4 fw-bold mb-1">Upload &amp; Encrypt File</h1>
+            <p class="text-muted small mb-4">
+                Your file is encrypted before it is permanently stored. Only authorized users can access it.
+            </p>
+
+            <div class="alert alert-secondary small mb-4">
+                <div><strong>Allowed formats:</strong> {{ allowed_extensions | join(", ") | upper }}</div>
+                <div><strong>Maximum file size:</strong> {{ max_size_mb }} MB</div>
+            </div>
+
+            <div id="uploadStatusAlert" class="d-none mb-3" role="alert"></div>
+
+            <form id="uploadForm" method="post" action="{{ url_for('uploads.upload_file') }}" enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div id="uploadDropzone" class="upload-dropzone mb-3">
+                    <div class="fw-semibold mb-1">Drag and drop a file here, or click to browse</div>
+                    <div id="selectedFileInfo" class="small text-info">No file selected</div>
+                    <input class="form-control mt-3" type="file" id="fileInput" name="file" required>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Encrypt &amp; Upload</button>
+                    <a href="{{ url_for('uploads.list_files') }}" class="btn btn-outline-secondary">My Files</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<script src="{{ url_for('static', filename='js/file_upload.js') }}"></script>
+{% endblock %}

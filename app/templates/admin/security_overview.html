@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Security Overview | Admin{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 fw-bold mb-0">Security Monitoring Overview</h1>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('admin.audit_logs') }}" class="btn btn-outline-secondary btn-sm">Audit Logs</a>
+        <a href="{{ url_for('admin.security_events') }}" class="btn btn-outline-danger btn-sm">Security Events</a>
+        <a href="{{ url_for('admin.audit_integrity') }}" class="btn btn-primary btn-sm">Verify Integrity</a>
+    </div>
+</div>
+<div class="row g-3">
+    {% for label, val in [
+        ('Total Audit Events', metrics.total_audit_events),
+        ('Successful Logins', metrics.successful_logins),
+        ('Failed Logins', metrics.failed_logins),
+        ('File Uploads', metrics.file_uploads),
+        ('File Downloads', metrics.file_downloads),
+        ('Permission Changes', metrics.permission_changes),
+        ('External Shares', metrics.external_shares),
+        ('Unauthorized Attempts', metrics.unauthorized_attempts),
+        ('Unresolved Alerts', metrics.unresolved_alerts),
+    ] %}
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <div class="small text-muted">{{ label }}</div>
+                <div class="h3 fw-bold mb-0">{{ val }}</div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}External File Access | Zero-Trust Secure File Sharing{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                {% if requires_password %}
+                    <h1 class="h4 fw-bold mb-2">Password Required</h1>
+                    <p class="text-muted small mb-4">
+                        This external sharing link is protected. Enter the access password to continue.
+                    </p>
+                    <form method="post" action="{{ url_for('external_sharing.verify_password_route', token=token) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <div class="mb-3">
+                            <label for="extPassword" class="form-label">Access Password</label>
+                            <input type="password" id="extPassword" name="password" class="form-control" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Verify Password</button>
+                    </form>
+                {% elif authorized %}
+                    <span class="badge text-bg-success mb-2">Link Authorized</span>
+                    <h1 class="h4 fw-bold mb-2">External Access Granted</h1>
+                    <p class="text-muted mb-3">
+                        Your external sharing token has been verified.
+                        Permitted actions: <code>{{ permissions | join(", ") }}</code>.
+                    </p>
+                    {% if 'DOWNLOAD' in permissions %}
+                        <a href="{{ url_for('external_sharing.external_download', token=token) }}"
+                           class="btn btn-success w-100">Download Decrypted File</a>
+                    {% else %}
+                        <div class="alert alert-info mb-0">
+                            This link is restricted to VIEW access only.
+                        </div>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

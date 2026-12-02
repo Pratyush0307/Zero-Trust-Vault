@@ -1,0 +1,39 @@
+<aside class="app-sidebar" aria-label="Primary Sidebar">
+    <div class="sidebar-section-label">Workspace</div>
+    <nav class="nav flex-column gap-1 mb-3">
+        <a class="sidebar-link {% if request.endpoint == 'auth.dashboard' %}active{% endif %}"
+           href="{{ url_for('auth.dashboard') }}">Overview</a>
+        <a class="sidebar-link {% if request.endpoint in ['uploads.list_files', 'uploads.file_details'] %}active{% endif %}"
+           href="{{ url_for('uploads.list_files') }}">My Files</a>
+        <a class="sidebar-link {% if request.endpoint == 'uploads.upload_file' %}active{% endif %}"
+           href="{{ url_for('uploads.upload_file') }}">Upload File</a>
+        <a class="sidebar-link {% if request.endpoint == 'sharing.my_shared_files' %}active{% endif %}"
+           href="{{ url_for('sharing.my_shared_files') }}">Shared With Me</a>
+        <a class="sidebar-link {% if request.endpoint == 'external_sharing.overview' %}active{% endif %}"
+           href="{{ url_for('external_sharing.overview') }}">External Links</a>
+        <a class="sidebar-link {% if request.endpoint == 'auth.profile' %}active{% endif %}"
+           href="{{ url_for('auth.profile') }}">Profile &amp; Security</a>
+    </nav>
+
+    {% if current_user.is_admin %}
+    <div class="sidebar-section-label text-warning">Administration</div>
+    <nav class="nav flex-column gap-1">
+        <a class="sidebar-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}"
+           href="{{ url_for('admin.dashboard') }}">Admin Overview</a>
+        <a class="sidebar-link {% if request.endpoint == 'admin.users_list' %}active{% endif %}"
+           href="{{ url_for('admin.users_list') }}">Users</a>
+        <a class="sidebar-link {% if request.endpoint == 'admin.files_overview' %}active{% endif %}"
+           href="{{ url_for('admin.files_overview') }}">Files Metadata</a>
+        <a class="sidebar-link {% if request.endpoint == 'admin.security_overview' %}active{% endif %}"
+           href="{{ url_for('admin.security_overview') }}">Security Overview</a>
+        <a class="sidebar-link {% if request.endpoint == 'admin.audit_logs' %}active{% endif %}"
+           href="{{ url_for('admin.audit_logs') }}">Audit Logs</a>
+        <a class="sidebar-link {% if request.endpoint == 'admin.security_events' %}active{% endif %}"
+           href="{{ url_for('admin.security_events') }}">Security Events</a>
+        <a class="sidebar-link {% if request.endpoint in ['admin.audit_integrity', 'admin.verify_integrity'] %}active{% endif %}"
+           href="{{ url_for('admin.audit_integrity') }}">Audit Integrity</a>
+        <a class="sidebar-link {% if request.endpoint == 'admin.checkpoints' %}active{% endif %}"
+           href="{{ url_for('admin.checkpoints') }}">Checkpoints</a>
+    </nav>
+    {% endif %}
+</aside>

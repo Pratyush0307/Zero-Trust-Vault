@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}File Details | Zero-Trust Secure File Sharing{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <span class="badge text-bg-success mb-2">{{ file.encryption_status }}</span>
+                        <h1 class="h4 fw-bold mb-0">{{ file.original_filename }}</h1>
+                    </div>
+                    <div class="d-flex gap-2">
+                        {% if can_download %}
+                        <a href="{{ url_for('uploads.download_file', file_id=file.file_uuid) }}"
+                           class="btn btn-success btn-sm">Download Decrypted File</a>
+                        {% endif %}
+                        <a href="{{ url_for('uploads.list_files') }}" class="btn btn-outline-secondary btn-sm">Back to My Files</a>
+                    </div>
+                </div>
+
+                <dl class="row mb-0 mt-3">
+                    <dt class="col-sm-4 text-muted">File ID</dt>
+                    <dd class="col-sm-8"><code>{{ file.file_uuid }}</code></dd>
+
+                    <dt class="col-sm-4 text-muted">MIME Type</dt>
+                    <dd class="col-sm-8">{{ file.mime_type }}</dd>
+
+                    <dt class="col-sm-4 text-muted">Original Size</dt>
+                    <dd class="col-sm-8">{{ file.file_size }} bytes</dd>
+
+                    <dt class="col-sm-4 text-muted">Uploaded (UTC)</dt>
+                    <dd class="col-sm-8">{{ file.created_at.strftime('%Y-%m-%d %H:%M:%S UTC') }}</dd>
+
+                    <dt class="col-sm-4 text-muted">Encryption Status</dt>
+                    <dd class="col-sm-8">{{ file.encryption_status }} ({{ file.encryption_algorithm }})</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

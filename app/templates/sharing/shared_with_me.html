@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Shared With Me | Zero-Trust Secure File Sharing{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 fw-bold mb-0">Shared With Me</h1>
+    <a href="{{ url_for('uploads.list_files') }}" class="btn btn-outline-secondary btn-sm">My Files</a>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        {% if permissions %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>File</th>
+                        <th>Owner</th>
+                        <th>Permission</th>
+                        <th>Status</th>
+                        <th>Expires (UTC)</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in permissions %}
+                    <tr>
+                        <td class="fw-medium">
+                            {% if p.permission_type in ['VIEW', 'VIEW_DOWNLOAD'] %}
+                                {{ p.file.original_filename }}
+                            {% else %}
+                                <span class="text-muted fst-italic">Restricted (Download-Only)</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ p.owner.username }}</td>
+                        <td><code>{{ p.permission_type }}</code></td>
+                        <td><span class="badge text-bg-success">{{ p.permission_status }}</span></td>
+                        <td class="small text-muted">
+                            {{ p.expires_at.strftime('%Y-%m-%d %H:%M') if p.expires_at else 'Never' }}
+                        </td>
+                        <td class="text-end">
+                            {% if p.permission_type in ['VIEW', 'VIEW_DOWNLOAD'] %}
+                                <a href="{{ url_for('uploads.file_details', file_id=p.file.file_uuid) }}"
+                                   class="btn btn-outline-primary btn-sm">Details</a>
+                            {% endif %}
+                            {% if p.permission_type in ['DOWNLOAD', 'VIEW_DOWNLOAD'] %}
+                                <a href="{{ url_for('uploads.download_file', file_id=p.file.file_uuid) }}"
+                                   class="btn btn-success btn-sm">Download</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="p-4 text-center text-muted">
+            No files are currently shared with you.
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

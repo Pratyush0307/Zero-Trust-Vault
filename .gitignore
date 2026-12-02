@@ -1,0 +1,45 @@
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.Python
+build/
+dist/
+
+# IDE & OS files
+.vscode/
+.idea/
+*.swp
+*.swo
+Thumbs.db
+.DS_Store
+
+# Logs
+*.log
+logs/
+
+# Uploaded / encrypted storage & instance runtime files
+storage/*
+!storage/.gitkeep
+uploads/*
+instance/*
+!instance/.gitkeep
+
+# Temporary & test artifacts
+tmp/
+temp/
+*.tmp
+.pytest_cache/
+.coverage
+htmlcov/

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Zero-Trust Secure File Sharing &amp; Encryption System{% endblock %}
+
+{% block content %}
+<section class="hero-section text-center">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <span class="badge border border-secondary text-info mb-3 px-3 py-2">
+                Zero-Trust Secure File Sharing &amp; Encryption
+            </span>
+            <h1 class="display-5 fw-bold mb-3">
+                Your Files. Your Control. <span class="accent-text">Your Security.</span>
+            </h1>
+            <p class="lead text-muted mb-4">
+                Securely store, share and verify your documents with AES-256-GCM encryption,
+                zero-trust access controls and tamper-evident audit logging.
+            </p>
+            <div class="d-flex justify-content-center gap-3 flex-wrap">
+                {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('auth.dashboard') }}" class="btn btn-primary px-4">Open Dashboard</a>
+                    <a href="{{ url_for('uploads.upload_file') }}" class="btn btn-outline-light px-4">Upload File</a>
+                {% else %}
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-primary px-4">Get Started</a>
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light px-4">Sign In</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="features" class="py-4">
+    <div class="row g-4">
+        {% for title, desc in [
+            ('AES-256-GCM Encryption', 'Files are encrypted server-side using unique 256-bit DEKs wrapped by an external KEK before permanent storage.'),
+            ('Zero-Trust Access Control', 'Every protected file operation independently verifies authentication, ownership or sharing permissions, expiry, and revocation.'),
+            ('Secure File Sharing', 'Share files internally with registered users (VIEW, DOWNLOAD, VIEW_DOWNLOAD) or externally via hashed, time-limited tokens.'),
+            ('Integrity Verification', 'Downloaded files are verified against AES-GCM authentication tags and original SHA-256 digests before plaintext release.'),
+            ('Tamper-Evident Audit Logs', 'Security events are serialized deterministically and linked via a SHA-256 hash chain with HMAC-signed checkpoints.'),
+            ('Security Monitoring', 'Pattern detection and an admin security console surface repeated failed logins, IDOR attempts, and integrity alerts.')
+        ] %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 p-4">
+                <h2 class="h6 fw-bold accent-text mb-2">{{ title }}</h2>
+                <p class="small text-muted mb-0">{{ desc }}</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section id="security" class="py-4">
+    <div class="card p-4">
+        <h2 class="h5 fw-bold mb-2">Architecture &amp; Trust Model</h2>
+        <p class="small text-muted mb-0">
+            This platform implements server-side envelope encryption (DEK/KEK separation), Argon2id password hashing,
+            CSRF protection, rate limiting, and fail-closed download verification. Audit records use a SHA-256 hash chain
+            to make unauthorized modification detectable.
+        </p>
+    </div>
+</section>
+{% endblock %}

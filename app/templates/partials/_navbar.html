@@ -1,0 +1,55 @@
+<nav class="navbar navbar-expand-lg navbar-dark app-navbar sticky-top">
+    <div class="container-fluid px-3 px-lg-4">
+        <a class="navbar-brand d-flex align-items-center gap-2 fw-semibold" href="{{ url_for('main.index') }}">
+            <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="Logo" width="28" height="28">
+            <span>Zero-Trust Vault</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav ms-auto align-items-lg-center gap-2">
+                {% if current_user.is_authenticated %}
+                    <li class="nav-item d-lg-none">
+                        <a class="nav-link" href="{{ url_for('auth.dashboard') }}">Dashboard</a>
+                    </li>
+                    <li class="nav-item d-lg-none">
+                        <a class="nav-link" href="{{ url_for('uploads.list_files') }}">My Files</a>
+                    </li>
+                    <li class="nav-item d-lg-none">
+                        <a class="nav-link" href="{{ url_for('uploads.upload_file') }}">Upload</a>
+                    </li>
+                    <li class="nav-item d-lg-none">
+                        <a class="nav-link" href="{{ url_for('sharing.my_shared_files') }}">Shared With Me</a>
+                    </li>
+                    <li class="nav-item d-lg-none">
+                        <a class="nav-link" href="{{ url_for('external_sharing.overview') }}">External Links</a>
+                    </li>
+                    {% if current_user.is_admin %}
+                    <li class="nav-item d-lg-none">
+                        <a class="nav-link text-warning" href="{{ url_for('admin.dashboard') }}">Admin Console</a>
+                    </li>
+                    {% endif %}
+                    <li class="nav-item">
+                        <a href="{{ url_for('auth.profile') }}" class="nav-link small">
+                            {{ current_user.username }}
+                            <span class="badge text-bg-secondary ms-1">{{ current_user.role }}</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <form method="post" action="{{ url_for('auth.logout') }}" class="d-inline">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-outline-light btn-sm">Sign Out</button>
+                        </form>
+                    </li>
+                {% else %}
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('main.index') }}#features">Features</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('main.index') }}#security">Security</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.login') }}">Sign In</a></li>
+                    <li class="nav-item"><a class="btn btn-primary btn-sm" href="{{ url_for('auth.register') }}">Get Started</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>

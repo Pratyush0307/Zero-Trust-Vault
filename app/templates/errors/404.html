@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}404 Not Found | Zero-Trust Secure File Sharing{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm border-0">
+    <div class="card-body p-4 text-center">
+        <h1 class="h3 fw-bold mb-2">404 &mdash; Resource Not Found</h1>
+        <p class="text-muted mb-3">The requested page or resource could not be found.</p>
+        <a href="{{ url_for('main.index') }}" class="btn btn-outline-primary">Return Home</a>
+    </div>
+</div>
+{% endblock %}
